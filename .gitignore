@@ -3,7 +3,6 @@ build/
 local.properties
 *.keystore
 *.jks
-android-app/app/google-services.json
 backend/.env
 __pycache__/
 .venv/
