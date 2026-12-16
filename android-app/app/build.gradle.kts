@@ -15,7 +15,7 @@ if (hasGoogleServices) {
 //   https://<user>-astra-ai-backend.hf.space/
 // (<user> = aapka HF username, "astra-ai-backend" = Space ka naam; end me "/" zaroori hai,
 // na ho to neeche apne aap jod diya jata hai.) Set na ho to placeholder URL use hota hai.
-val backendUrl: String = (System.getenv("ASTRA_BACKEND_URL") ?: "").ifBlank { "https://astra-ai-backend.onrender.com/" }.let { if (it.endsWith("/")) it else "$it/" }
+val backendUrl: String = (System.getenv("ASTRA_BACKEND_URL") ?: "").ifBlank { "https://astra-ai-backend-fx1m.onrender.com/" }.let { if (it.endsWith("/")) it else "$it/" }
 
 android {
     namespace = "com.astra.ai"
