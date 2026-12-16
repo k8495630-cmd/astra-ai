@@ -1,3 +1,4 @@
+import os
 import json
 from typing import Any, Dict, List, Optional
 from google import genai
@@ -44,7 +45,7 @@ class GeminiBrain:
     def __init__(self) -> None:
         settings = get_settings()
         self.client = genai.Client(api_key=settings.gemini_api_key)
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     def plan_and_respond(
         self,
@@ -80,7 +81,6 @@ Current User Message:
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_PROMPT,
                 response_mime_type="application/json",
-                temperature=0.2,
             ),
         )
         parsed = json.loads(response.text)
