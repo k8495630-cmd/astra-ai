@@ -478,4 +478,210 @@ private fun TaskDetailsDialog(
                 task.latestScreenshotBase64?.let { b64 ->
                     val bitmap = remember(b64) {
                         val bytes = Base64.decode(b64, Base64.DEFAULT)
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.siz
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    }
+                    bitmap?.let {
+                        Image(
+                            bitmap = it.asImageBitmap(),
+                            contentDescription = "Cloud browser screenshot",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 260.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                    }
+                }
+
+                task.pendingPromptReason?.let { reason ->
+                    Text(reason, color = SoftVioletAccent, fontSize = 13.sp)
+                }
+
+                if (task.state == TaskState.WAITING_FOR_OTP) {
+                    OutlinedTextField(
+                        value = otpInput,
+                        onValueChange = { v -> otpInput = v.filter { c -> c.isDigit() }.take(8) },
+                        label = { Text("OTP") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = {
+                            onSubmitOtp(otpInput)
+                            otpInput = ""
+                        },
+                        enabled = otpInput.length >= 4,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Submit OTP") }
+                }
+
+                if (task.state == TaskState.WAITING_FOR_APPROVAL) {
+                    task.approvalSummary?.forEach { (k, v) ->
+                        Text("$k: $v", color = TextMutedSlate, fontSize = 13.sp)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { onApprove(true) }) { Text("Approve") }
+                        OutlinedButton(onClick = { onApprove(false) }) { Text("Reject") }
+                    }
+                }
+
+                task.resultSummary?.let { Text(it, color = TextPrimaryWhite, fontSize = 14.sp) }
+                task.errorMessage?.let { Text(it, color = Color(0xFFF87171), fontSize = 13.sp) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close", color = SoftVioletAccent) }
+        },
+        dismissButton = {
+            val active = task.state != TaskState.COMPLETED &&
+                task.state != TaskState.FAILED &&
+                task.state != TaskState.CANCELLED
+            if (active) {
+                TextButton(onClick = onCancel) { Text("Cancel Task", color = Color(0xFFF87171)) }
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MenuSectionDialog(
+    section: ActiveDrawerSection,
+    tasks: List<TaskItem>,
+    memories: List<com.astra.ai.model.MemoryItem>,
+    voiceEnabled: Boolean,
+    selectedLanguage: String,
+    onDismiss: () -> Unit,
+    onSelectTask: (TaskItem) -> Unit,
+    onDeleteMemory: (String) -> Unit,
+    onToggleVoice: (Boolean) -> Unit,
+    onChangeLanguage: (String) -> Unit,
+    onSavePhone: (String) -> Unit,
+    onDeleteAllData: () -> Unit
+) {
+    val title = when (section) {
+        ActiveDrawerSection.MY_TASKS -> "My Tasks"
+        ActiveDrawerSection.MEMORY -> "Memory"
+        ActiveDrawerSection.CHAT_HISTORY -> "Chat History"
+        ActiveDrawerSection.SETTINGS -> "Settings"
+        ActiveDrawerSection.SECURITY -> "Privacy & Security"
+        ActiveDrawerSection.ABOUT -> "About Astra AI"
+        ActiveDrawerSection.NONE -> ""
+    }
+    var phoneInput by remember { mutableStateOf("") }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MidnightSurface,
+        title = { Text(title, color = TextPrimaryWhite, fontSize = 18.sp) },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 460.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                when (section) {
+                    ActiveDrawerSection.MY_TASKS -> {
+                        if (tasks.isEmpty()) {
+                            Text("Abhi koi task nahi hai.", color = TextMutedSlate)
+                        } else {
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(tasks) { task ->
+                                    Surface(
+                                        color = ElevatedCardNavy,
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { onSelectTask(task) }
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp)) {
+                                            Text(task.goal, color = TextPrimaryWhite, fontSize = 14.sp, maxLines = 2)
+                                            Text(task.state.name, color = SoftVioletAccent, fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    ActiveDrawerSection.MEMORY -> {
+                        if (memories.isEmpty()) {
+                            Text("Astra ne abhi kuch yaad nahi rakha hai.", color = TextMutedSlate)
+                        } else {
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(memories) { m ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(m.fact, color = TextPrimaryWhite, fontSize = 14.sp)
+                                            Text(m.category, color = TextMutedSlate, fontSize = 11.sp)
+                                        }
+                                        IconButton(onClick = { onDeleteMemory(m.memoryId) }) {
+                                            Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = TextMutedSlate)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    ActiveDrawerSection.CHAT_HISTORY -> {
+                        Text("Aapki chat isi screen par dikhti hai. Purane tasks My Tasks mein milenge.", color = TextMutedSlate)
+                    }
+                    ActiveDrawerSection.SETTINGS -> {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Voice reply", color = TextPrimaryWhite, modifier = Modifier.weight(1f))
+                            Switch(checked = voiceEnabled, onCheckedChange = onToggleVoice)
+                        }
+                        Text("Language", color = TextPrimaryWhite)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("auto" to "Auto", "hi" to "Hindi", "en" to "English").forEach { (code, label) ->
+                                FilterChip(
+                                    selected = selectedLanguage == code,
+                                    onClick = { onChangeLanguage(code) },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+                    }
+                    ActiveDrawerSection.SECURITY -> {
+                        Text("Phone number (consent ke saath save hoga)", color = TextPrimaryWhite, fontSize = 14.sp)
+                        OutlinedTextField(
+                            value = phoneInput,
+                            onValueChange = { v -> phoneInput = v.filter { c -> c.isDigit() || c == '+' }.take(15) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Button(
+                            onClick = { onSavePhone(phoneInput) },
+                            enabled = phoneInput.length >= 10
+                        ) { Text("Save phone") }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        if (!confirmDelete) {
+                            OutlinedButton(onClick = { confirmDelete = true }) {
+                                Text("Delete all my data", color = Color(0xFFF87171))
+                            }
+                        } else {
+                            Text("Pakka? Saare tasks, memory aur chat delete ho jayenge.", color = Color(0xFFF87171), fontSize = 13.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = {
+                                    onDeleteAllData()
+                                    confirmDelete = false
+                                    onDismiss()
+                                }) { Text("Haan, delete") }
+                                TextButton(onClick = { confirmDelete = false }) { Text("Nahi") }
+                            }
+                        }
+                    }
+                    ActiveDrawerSection.ABOUT -> {
+                        Text("Astra AI: aapka Hindi/English AI agent jo web par aapke kaam karta hai.", color = TextPrimaryWhite)
+                        Text("OTP aur payment hamesha aapki approval se.", color = TextMutedSlate, fontSize = 13.sp)
+                    }
+                    ActiveDrawerSection.NONE -> {}
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close", color = SoftVioletAccent) }
+        }
+    )
+}
