@@ -33,6 +33,18 @@ android {
     }
 
     signingConfigs {
+        // Fixed test key committed to the repo so every CI build installs/updates over the last one.
+        // Replace with a private keystore (ASTRA_KEYSTORE_PATH) before publishing on Play Store.
+        create("astraTest") {
+            storeFile = file("astra-test.p12")
+            storeType = "pkcs12"
+            storePassword = "astratest"
+            keyAlias = "astra"
+            keyPassword = "astratest"
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
         create("release") {
             val ks = System.getenv("ASTRA_KEYSTORE_PATH")
             if (!ks.isNullOrBlank() && file(ks).exists()) {
@@ -45,11 +57,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("astraTest")
+        }
         release {
             val rel = signingConfigs.getByName("release")
-            if (rel.storeFile != null) signingConfig = rel
-            isMinifyEnabled = true
-            isShrinkResources = true
+            signingConfig = if (rel.storeFile != null) rel else signingConfigs.getByName("astraTest")
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

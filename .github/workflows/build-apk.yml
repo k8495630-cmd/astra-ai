@@ -53,7 +53,9 @@ jobs:
       - name: Build debug APK (installable)
         env:
           ASTRA_BACKEND_URL: ${{ vars.ASTRA_BACKEND_URL }}
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug assembleRelease --stacktrace
+      - name: Name APK
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/AstraAI.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -66,4 +68,4 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Astra AI build ${{ github.run_number }}
           make_latest: true
-          files: android-app/app/build/outputs/apk/debug/*.apk
+          files: android-app/app/build/outputs/apk/release/AstraAI.apk
