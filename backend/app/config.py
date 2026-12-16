@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     # --- Secrets (env only) ---
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    otp_encryption_key: str = os.getenv("OTP_ENCRYPTION_KEY", "")
+    otp_encryption_key: str = os.getenv("OTP_ENCRYPTION_KEY", "") or (open("/etc/secrets/otp.key").read().strip() if os.path.isfile("/etc/secrets/otp.key") else "")
     # Full service-account JSON *text* (not a file path), pasted as an HF Space secret.
     firebase_service_account_json: str = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
     firebase_project_id: str = os.getenv("FIREBASE_PROJECT_ID", "astra-ai-6842a")

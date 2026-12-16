@@ -27,6 +27,13 @@ def init_firebase() -> firebase_admin.App:
         settings = get_settings()
         options = {"projectId": settings.firebase_project_id} if settings.firebase_project_id else None
         raw = settings.firebase_service_account_json.strip()
+        if not raw:
+            # Render "Secret Files" are mounted under /etc/secrets.
+            import os
+            path = os.getenv("FIREBASE_SERVICE_ACCOUNT_FILE", "/etc/secrets/firebase-sa.json")
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as fh:
+                    raw = fh.read().strip()
         if raw:
             try:
                 info = json.loads(raw)
