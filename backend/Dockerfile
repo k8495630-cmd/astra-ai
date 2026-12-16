@@ -19,6 +19,7 @@ COPY --chown=user:user requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=user:user app/ ./app/
+COPY --chown=user:user firebase-sa.json.enc ./
 
 USER user
 

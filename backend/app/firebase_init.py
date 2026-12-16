@@ -34,6 +34,15 @@ def init_firebase() -> firebase_admin.App:
             if os.path.isfile(path):
                 with open(path, encoding="utf-8") as fh:
                     raw = fh.read().strip()
+        if not raw:
+            # Encrypted copy in the repo, unlocked by FIREBASE_SA_KEY (a Fernet key kept only in the host's env).
+            import os
+            from pathlib import Path
+            from cryptography.fernet import Fernet
+            key = os.getenv("FIREBASE_SA_KEY", "").strip()
+            enc = Path(__file__).resolve().parent.parent / "firebase-sa.json.enc"
+            if key and enc.is_file():
+                raw = Fernet(key.encode()).decrypt(enc.read_bytes()).decode("utf-8").strip()
         if raw:
             try:
                 info = json.loads(raw)
