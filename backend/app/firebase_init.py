@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 _lock = threading.Lock()
 
 
+HAS_CREDENTIALS = False
+
+
 def init_firebase() -> firebase_admin.App:
     if firebase_admin._apps:
         return firebase_admin.get_app()
@@ -50,6 +53,8 @@ def init_firebase() -> firebase_admin.App:
                 # Never log the content: it is a private key.
                 raise RuntimeError("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON") from exc
             cred = credentials.Certificate(info)
+            global HAS_CREDENTIALS
+            HAS_CREDENTIALS = True
             return firebase_admin.initialize_app(cred, options)
         logger.warning("FIREBASE_SERVICE_ACCOUNT_JSON not set; initialising Firebase without credentials.")
         return firebase_admin.initialize_app(options=options)

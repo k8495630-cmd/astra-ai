@@ -132,7 +132,7 @@ async def health_check():
         "service": "astra-ai-backend",
         "queue_pending": len(task_queue.pending_ids()),
         "gemini_configured": bool(settings.gemini_api_key),
-        "firebase_configured": bool(settings.firebase_service_account_json),
+        "firebase_configured": __import__("app.firebase_init", fromlist=["x"]).HAS_CREDENTIALS,
     }
 
 
