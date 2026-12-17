@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astra.ai.ui.AstraRoot
-import com.astra.ai.ui.theme.AstraAITheme
+import com.astra.ai.ui.theme.AstraTheme
 import com.astra.ai.viewmodel.AstraViewModel
 import com.google.firebase.auth.FirebaseAuth
 
@@ -24,7 +24,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            AstraAITheme {
+            // README_INTEGRATION: app wrapped in the bundle's cyan/violet AstraTheme (dark, to match existing chat)
+            AstraTheme(darkTheme = true) {
                 val vm: AstraViewModel = viewModel()
                 intent?.getStringExtra("open_task_id")?.let { taskId ->
                     vm.startTaskPolling(taskId)
