@@ -55,3 +55,4 @@ data class PhoneSaveDto(@SerializedName("phone_number") val phoneNumber: String,
 data class MemoryItem(@SerializedName("memory_id") val memoryId: String, val fact: String, val category: String)
 data class MemoryListResponse(val memories: List<MemoryItem>)
 data class AttachmentUploadResponse(@SerializedName("attachment_id") val attachmentId: String, val filename: String)
+data class MemoryCreateDto(val fact: String, val category: String = "general")

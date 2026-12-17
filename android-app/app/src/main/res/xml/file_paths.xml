@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Camera photos and resized images live in cacheDir -->
+    <cache-path name="astra_cache" path="." />
+</paths>

@@ -30,6 +30,9 @@ interface AstraApiService {
     @GET("api/v1/memory")
     suspend fun getMemories(): MemoryListResponse
 
+    @POST("api/v1/memory")
+    suspend fun createMemory(@Body body: MemoryCreateDto): Map<String, String>
+
     @DELETE("api/v1/memory/{memoryId}")
     suspend fun deleteMemory(@Path("memoryId") memoryId: String): Map<String, Boolean>
 

@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.astra.ai.ui.AstraMainScreen
+import com.astra.ai.ui.AstraRoot
 import com.astra.ai.ui.theme.AstraAITheme
 import com.astra.ai.viewmodel.AstraViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
                 intent?.getStringExtra("open_task_id")?.let { taskId ->
                     vm.startTaskPolling(taskId)
                 }
-                AstraMainScreen(viewModel = vm)
+                AstraRoot(astraViewModel = vm)
             }
         }
     }

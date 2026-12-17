@@ -43,7 +43,13 @@ enum class ActiveDrawerSection {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AstraMainScreen(viewModel: AstraViewModel) {
+fun AstraMainScreen(
+    viewModel: AstraViewModel,
+    onOpenTools: () -> Unit = {},
+    onOpenAppBuilder: () -> Unit = {},
+    onOpenAiKeys: () -> Unit = {},
+    onOpenBrowser: () -> Unit = {}
+) {
     val context = LocalContext.current
     val messages by viewModel.messages.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
@@ -134,6 +140,14 @@ fun AstraMainScreen(viewModel: AstraViewModel) {
                     )
                 },
                 actions = {
+                    // Features bundle: Tools hub (calculators, tracker, resizer, App Builder, browser)
+                    IconButton(onClick = onOpenTools) {
+                        Icon(
+                            imageVector = Icons.Default.Apps,
+                            contentDescription = "AI Tools",
+                            tint = TextPrimaryWhite
+                        )
+                    }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(
@@ -147,6 +161,22 @@ fun AstraMainScreen(viewModel: AstraViewModel) {
                             onDismissRequest = { showMenu = false },
                             modifier = Modifier.background(ElevatedCardNavy)
                         ) {
+                            DropdownMenuItem(
+                                text = { Text("AI Tools", color = TextPrimaryWhite) },
+                                onClick = { showMenu = false; onOpenTools() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("App Builder", color = TextPrimaryWhite) },
+                                onClick = { showMenu = false; onOpenAppBuilder() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Mini Browser", color = TextPrimaryWhite) },
+                                onClick = { showMenu = false; onOpenBrowser() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("AI Keys", color = TextPrimaryWhite) },
+                                onClick = { showMenu = false; onOpenAiKeys() }
+                            )
                             DropdownMenuItem(
                                 text = { Text("My Tasks", color = TextPrimaryWhite) },
                                 onClick = {
